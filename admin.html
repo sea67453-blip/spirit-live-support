@@ -1,1 +1,104 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spirit Admin Dashboard</title>
+<style>
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#e9edef;
+color:#222;
+}
+header{
+background:#075e54;
+color:white;
+padding:22px;
+text-align:center;
+}
+main{
+max-width:500px;
+margin:25px auto;
+padding:15px;
+}
+.card{
+background:white;
+padding:22px;
+border-radius:14px;
+box-shadow:0 2px 10px #0001;
+}
+input{
+width:100%;
+padding:13px;
+margin:10px 0;
+box-sizing:border-box;
+border:1px solid #ddd;
+border-radius:8px;
+font-size:16px;
+}
+button{
+width:100%;
+padding:14px;
+background:#128c7e;
+color:white;
+border:0;
+border-radius:8px;
+font-weight:bold;
+}
+#dashboard{display:none}
+.item{
+background:#e9edef;
+padding:14px;
+border-radius:8px;
+margin:10px 0;
+}
+</style>
+</head>
+<body>
+<header>
+<h1>SPIRIT</h1>
+<p>ADMIN SUPPORT DASHBOARD</p>
+</header>
+<main>
+<div class="card" id="login">
+<h2>Agent Login</h2>
+<p>Welcome, Agent Admir</p>
+<input id="username" placeholder="Username">
+<input id="password" type="password"
+placeholder="Password">
+<button onclick="login()">Sign in</button>
+<p id="error" style="color:red"></p>
+</div>
+
+<div class="card" id="dashboard">
+<h2>Welcome Agent Admir</h2>
+<p>Spirit Support Dashboard</p>
+<div class="item">
+<strong>Customer conversations</strong>
+<p>No connected conversations yet.</p>
+</div>
+<button onclick="logout()">Log out</button>
+</div>
+</main>
+<script>
+function login(){
+const u=document.getElementById("username").value;
+const p=document.getElementById("password").value;
+if(u==="Agent Admir" && p==="CHANGE-ME"){
+document.getElementById("login").style.display="none";
+document.getElementById("dashboard").style.display="block";
+}else{
+document.getElementById("error").textContent=
+"Incorrect login details.";
+}
+}
+function logout(){
+document.getElementById("dashboard").style.display="none";
+document.getElementById("login").style.display="block";
+}
+</script>
+</body>
+</html>
