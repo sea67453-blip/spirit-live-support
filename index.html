@@ -1,1 +1,172 @@
-sb_publishable_uV6I5wPqUei4-TleeKW6_g_J22eXyjR
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spirit Live Support</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#e9edef;color:#222}
+header{background:#075e54;color:white;text-align:center;padding:22px}
+main{max-width:500px;margin:20px auto;padding:12px}
+.card{background:white;border-radius:14px;padding:20px}
+input{width:100%;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:8px}
+button{padding:13px;border:0;border-radius:8px;background:#128c7e;color:white;font-weight:bold;width:100%;margin-top:8px}
+#chat{display:none}
+#messages{height:300px;overflow:auto;background:#e9edef;padding:12px;border-radius:8px;margin:12px 0}
+.msg{background:white;padding:10px;border-radius:8px;margin:8px 0}
+.agent{background:#dcf8c6}
+small{color:#666}
+</style>
+</head>
+<body>
+<header>
+<h1>SPIRIT</h1>
+<p>LIVE CUSTOMER SUPPORT</p>
+</header>
+<main>
+<section class="card" id="login">
+<h2>Welcome to Spirit Support</h2>
+<p>Create an account or sign in.</p>
+<input id="name" placeholder="Your name">
+<input id="email" type="email" placeholder="Email address">
+<input id="password" type="password" placeholder="Password">
+<button onclick="account('signup')">Create account</button>
+<button onclick="account('login')">Sign in</button>
+<p id="notice"></p>
+</section>
+
+<section class="card" id="chat">
+<h2>Customer Support</h2>
+<p>Welcome! Send us a message.</p>
+<div id="messages"></div>
+<input id="message" placeholder="Type your message...">
+<button onclick="sendMessage()">Send message</button>
+<button onclick="logout()">Sign out</button>
+<p id="chatnotice"></p>
+</section>
+</main>
+
+<script type="module">
+import {createClient} from
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL='YOUR_SUPABASE_PROJECT_URL';
+const SUPABASE_KEY='YOUR_SUPABASE_PUBLISHABLE_KEY';
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let conversationId=null;
+let channel=null;
+
+const el=id=>document.getElementById(id);
+
+async function account(mode){
+ const email=el('email').value.trim();
+ const password=el('password').value;
+ const name=el('name').value.trim();
+
+ if(!email||!password){el('notice').textContent='Enter email and password.';return;}
+
+ let result;
+ if(mode==='signup'){
+   if(!name){el('notice').textContent='Enter your name.';return;}
+   result=await supabase.auth.signUp({
+     email,password,
+     options:{data:{name}}
+   });
+ }else{
+   result=await supabase.auth.signInWithPassword({email,password});
+ }
+
+ if(result.error){el('notice').textContent=result.error.message;return;}
+
+ if(!result.data.session){
+   el('notice').textContent='Check your email to confirm your account, then sign in.';
+   return;
+ }
+ await startChat(name||result.data.user.user_metadata.name||'Customer');
+}
+
+async function startChat(name){
+ const {data:{user}}=await supabase.auth.getUser();
+ if(!user)return;
+
+ const {data:existing,error:readError}=await supabase
+  .from('conversations')
+  .select('id')
+  .eq('owner_id',user.id)
+  .eq('status','open')
+  .limit(1);
+
+ if(readError){el('notice').textContent=readError.message;return;}
+
+ if(existing?.length){
+   conversationId=existing[0].id;
+ }else{
+   const {data,error}=await supabase
+    .from('conversations')
+    .insert({owner_id:user.id,customer_name:name})
+    .select('id').single();
+   if(error){el('notice').textContent=error.message;return;}
+   conversationId=data.id;
+ }
+
+ el('login').style.display='none';
+ el('chat').style.display='block';
+ await loadMessages();
+
+ channel=supabase.channel('customer-'+conversationId)
+ .on('postgres_changes',{
+   event:'INSERT',schema:'public',table:'messages',
+   filter:'conversation_id=eq.'+conversationId
+ },loadMessages).subscribe();
+}
+
+async function loadMessages(){
+ const {data,error}=await supabase.from('messages')
+ .select('id,body,sender_role,created_at')
+ .eq('conversation_id',conversationId)
+ .order('created_at');
+
+ if(error){el('chatnotice').textContent=error.message;return;}
+ el('messages').replaceChildren();
+ for(const m of data||[]){
+   const d=document.createElement('div');
+   d.className='msg'+(m.sender_role==='agent'?' agent':'');
+   d.textContent=(m.sender_role==='agent'?'Support: ':'You: ')+m.body;
+   el('messages').appendChild(d);
+ }
+ el('messages').scrollTop=el('messages').scrollHeight;
+}
+
+async function sendMessage(){
+ const body=el('message').value.trim();
+ if(!body)return;
+ const {data:{user}}=await supabase.auth.getUser();
+ const {error}=await supabase.from('messages').insert({
+   conversation_id:conversationId,
+   sender_id:user.id,
+   sender_role:'customer',
+   body
+ });
+ if(error){el('chatnotice').textContent=error.message;return;}
+ el('message').value='';
+ await loadMessages();
+}
+
+async function logout(){
+ if(channel)await supabase.removeChannel(channel);
+ await supabase.auth.signOut();
+ location.reload();
+}
+
+window.account=account;
+window.sendMessage=sendMessage;
+window.logout=logout;
+
+const {data:{session}}=await supabase.auth.getSession();
+if(session)await startChat(session.user.user_metadata.name||'Customer');
+</script>
+</body>
+</html>
