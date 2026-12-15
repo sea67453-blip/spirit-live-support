@@ -1,1 +1,90 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spirit Live Support</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#e9edef;
+color:#222;
+}
+header{
+background:#075e54;
+color:white;
+padding:28px 15px;
+text-align:center;
+}
+header h1{margin:0;font-size:30px}
+header p{margin:8px 0 0}
+main{
+max-width:500px;
+margin:25px auto;
+padding:15px;
+}
+.card{
+background:white;
+border-radius:14px;
+padding:22px;
+box-shadow:0 2px 10px #0001;
+}
+.status{color:#168b52;font-size:14px}
+input,textarea{
+width:100%;
+padding:14px;
+margin:9px 0;
+border:1px solid #ddd;
+border-radius:8px;
+font-size:16px;
+}
+button{
+width:100%;
+padding:14px;
+border:0;
+border-radius:8px;
+background:#128c7e;
+color:white;
+font-size:16px;
+font-weight:bold;
+}
+footer{
+text-align:center;
+color:#777;
+padding:20px;
+}
+</style>
+</head>
+<body>
+<header>
+<h1>SPIRIT</h1>
+<p>LIVE CUSTOMER SUPPORT</p>
+</header>
+<main>
+<div class="card">
+<h2>Welcome to Spirit Support!</h2>
+<p class="status">● Customer Support</p>
+<p>How can we help you today?</p>
+<form onsubmit="startChat(event)">
+<input id="name" placeholder="Your name" required>
+<input id="email" type="email" placeholder="Your email (optional)">
+<textarea id="message" placeholder="How can we help you?" required></textarea>
+<button type="submit">Start conversation</button>
+</form>
+<p id="notice"></p>
+</div>
+</main>
+<footer>Spirit Live Support © 2026</footer>
+<script>
+function startChat(e){
+e.preventDefault();
+document.getElementById("notice").textContent=
+"Thank you for contacting Spirit Support. Your live chat connection will be available soon.";
+}
+</script>
+</body>
+</html>
